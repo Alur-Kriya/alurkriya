@@ -1,0 +1,363 @@
+---
+import { Check, ChevronDown, ChevronRight } from '@lucide/astro';
+
+interface ModuleItem {
+  id: string;
+  number: string;
+  group?: string;
+  title: string;
+  icon: string;
+  summary: string;
+  features: Array<{
+    name: string;
+    desc: string;
+  }>;
+}
+
+interface Props {
+  title: string;
+  subtitle: string;
+  modules: ModuleItem[];
+}
+
+const { title, subtitle, modules } = Astro.props;
+
+const groups = [
+  'Semua',
+  'Penghimpunan & Donatur',
+  'Keuangan & PSAK 109',
+  'Penyaluran & Operasional',
+  'Pimpinan & Kepatuhan',
+];
+---
+
+<section id="modul-lengkap" class="scroll-mt-20 py-12 sm:py-16 lg:py-20">
+  <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+    <!-- Asymmetric Header + Group Filter -->
+    <div class="flex flex-col justify-between gap-5 lg:flex-row lg:items-end">
+      <div class="max-w-2xl">
+        <h2
+          class="text-2xl font-extrabold tracking-tight text-gray-900 sm:text-3xl lg:text-4xl dark:text-white"
+        >
+          {title}
+        </h2>
+        <p class="mt-2 text-sm text-gray-700 sm:text-base dark:text-neutral-300">
+          {subtitle}
+        </p>
+      </div>
+
+      <!-- Category Filter Chips -->
+      <div
+        id="module-group-filters"
+        class="flex flex-wrap gap-2"
+        role="group"
+        aria-label="Filter kategori modul ERP"
+      >
+        {
+          groups.map((grp, idx) => (
+            <button
+              type="button"
+              data-group-filter={grp}
+              aria-pressed={idx === 0 ? 'true' : 'false'}
+              class={`module-group-btn inline-flex min-h-[44px] items-center rounded-xl border px-3.5 py-2 text-xs font-semibold transition-colors focus-visible:ring-2 focus-visible:ring-emerald-600 focus-visible:outline-hidden ${
+                idx === 0
+                  ? 'border-emerald-700 bg-emerald-700 text-white'
+                  : 'border-gray-200 bg-white text-gray-800 hover:bg-gray-50 dark:border-neutral-700 dark:bg-(--color-deep-space-blue-950) dark:text-neutral-200 dark:hover:bg-neutral-800'
+              }`}
+            >
+              {grp}
+            </button>
+          ))
+        }
+      </div>
+    </div>
+
+    <!-- Desktop Sidebar + Detail Drawer | Mobile Accordion -->
+    <div id="ziswaf-module-root" class="mt-8 grid gap-6 lg:grid-cols-12 lg:items-start">
+      <!-- Module List (Left Sidebar on Desktop, Full Accordion on Mobile) -->
+      <div class="space-y-2 lg:col-span-5" id="ziswaf-module-list">
+        {
+          modules.map((m, idx) => {
+            const isFirst = idx === 0;
+            return (
+              <div
+                class="ziswaf-module-row"
+                data-module-group={m.group || 'Lainnya'}
+                data-module-index={idx}
+              >
+                <button
+                  type="button"
+                  id={`mod-btn-${m.id}`}
+                  aria-expanded={isFirst ? 'true' : 'false'}
+                  aria-controls={`mod-panel-${m.id}`}
+                  data-module-select={idx}
+                  class={`ziswaf-mod-btn flex min-h-[48px] w-full items-center justify-between gap-3 rounded-xl border px-4 py-3 text-left transition-colors focus-visible:ring-2 focus-visible:ring-emerald-600 focus-visible:outline-hidden ${
+                    isFirst
+                      ? 'border-emerald-700 bg-emerald-50/80 text-gray-900 dark:border-emerald-500 dark:bg-emerald-950/40 dark:text-white'
+                      : 'border-gray-200 bg-white text-gray-800 hover:bg-gray-50 dark:border-neutral-800 dark:bg-(--color-deep-space-blue-950) dark:text-neutral-200 dark:hover:bg-neutral-900'
+                  }`}
+                >
+                  <div class="flex min-w-0 items-center gap-3">
+                    <span
+                      class={`mod-num inline-flex size-7 shrink-0 items-center justify-center rounded-lg text-xs font-bold ${
+                        isFirst
+                          ? 'bg-emerald-700 text-white'
+                          : 'bg-gray-100 text-gray-700 dark:bg-neutral-800 dark:text-neutral-300'
+                      }`}
+                    >
+                      {m.number}
+                    </span>
+                    <div class="min-w-0">
+                      <span class="block text-sm leading-snug font-bold">{m.title}</span>
+                      <span class="block text-xs text-gray-600 dark:text-neutral-400">
+                        {m.features.length} fitur inti
+                      </span>
+                    </div>
+                  </div>
+                  <ChevronRight class="hidden size-4 shrink-0 text-gray-500 lg:block dark:text-neutral-400" />
+                  <ChevronDown
+                    class={`mod-mobile-chevron size-4 shrink-0 text-gray-600 transition-transform lg:hidden dark:text-neutral-400 ${
+                      isFirst ? 'rotate-180' : ''
+                    }`}
+                  />
+                </button>
+
+                {/* Mobile Expandable Feature List */}
+                <div
+                  class={`ziswaf-mod-mobile-panel mt-2 rounded-xl border border-gray-200 bg-white p-4 lg:hidden dark:border-neutral-800 dark:bg-(--color-deep-space-blue-950) ${
+                    isFirst ? 'block' : 'hidden'
+                  }`}
+                >
+                  <p class="text-sm font-medium text-gray-800 dark:text-neutral-200">{m.summary}</p>
+                  <ul class="mt-3 space-y-2.5 border-t border-gray-100 pt-3 dark:border-neutral-800">
+                    {m.features.map((f) => (
+                      <li class="flex items-start gap-2.5 text-xs">
+                        <Check class="mt-0.5 size-3.5 shrink-0 text-emerald-700 dark:text-emerald-400" />
+                        <div>
+                          <span class="font-bold text-gray-900 dark:text-white">{f.name}:</span>{' '}
+                          <span class="text-gray-700 dark:text-neutral-300">{f.desc}</span>
+                        </div>
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              </div>
+            );
+          })
+        }
+      </div>
+
+      <!-- Desktop Right Detail Drawer -->
+      <div class="hidden min-w-0 lg:sticky lg:top-24 lg:col-span-7 lg:block">
+        {
+          modules.map((m, idx) => (
+            <div
+              id={`mod-panel-${m.id}`}
+              data-module-detail={idx}
+              class={`ziswaf-mod-desktop-panel rounded-2xl border border-gray-200 bg-white p-7 shadow-sm dark:border-neutral-800 dark:bg-(--color-deep-space-blue-950) ${
+                idx === 0 ? 'block' : 'hidden'
+              }`}
+            >
+              <div class="flex flex-wrap items-center justify-between gap-2 border-b border-gray-200 pb-4 dark:border-neutral-800">
+                <span class="text-xs font-bold text-emerald-700 dark:text-emerald-400">
+                  Modul {m.number} · {m.group || 'Sistem ZISWAF'}
+                </span>
+                <span class="rounded-lg bg-emerald-50 px-2.5 py-1 text-xs font-semibold text-emerald-800 dark:bg-emerald-950/60 dark:text-emerald-300">
+                  Dapat disesuaikan SOP
+                </span>
+              </div>
+
+              <h3 class="mt-4 text-2xl font-extrabold text-gray-900 dark:text-white">{m.title}</h3>
+              <p class="mt-1.5 text-sm leading-relaxed text-gray-700 dark:text-neutral-300">
+                {m.summary}
+              </p>
+
+              <div class="mt-6 grid gap-3 sm:grid-cols-2">
+                {m.features.map((f) => (
+                  <div class="rounded-xl border border-gray-200/80 bg-gray-50/70 p-4 dark:border-neutral-800 dark:bg-neutral-900/50">
+                    <div class="flex items-start gap-2.5">
+                      <span class="mt-0.5 flex size-5 shrink-0 items-center justify-center rounded-full bg-emerald-100 text-emerald-700 dark:bg-emerald-950 dark:text-emerald-400">
+                        <Check class="size-3.5 stroke-[2.5]" />
+                      </span>
+                      <div class="min-w-0">
+                        <h4 class="text-sm font-bold text-gray-900 dark:text-white">{f.name}</h4>
+                        <p class="mt-1 text-xs leading-relaxed text-gray-700 dark:text-neutral-300">
+                          {f.desc}
+                        </p>
+                      </div>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            </div>
+          ))
+        }
+      </div>
+    </div>
+  </div>
+</section>
+
+<script>
+  function initZiswafModuleDrawer() {
+    const filterRoot = document.getElementById('module-group-filters');
+    const drawerRoot = document.getElementById('ziswaf-module-root');
+    if (!filterRoot || !drawerRoot) return;
+
+    const filterBtns = Array.from(
+      filterRoot.querySelectorAll<HTMLButtonElement>('.module-group-btn')
+    );
+    const rows = Array.from(drawerRoot.querySelectorAll<HTMLElement>('.ziswaf-module-row'));
+    const modBtns = Array.from(drawerRoot.querySelectorAll<HTMLButtonElement>('.ziswaf-mod-btn'));
+    const mobilePanels = Array.from(
+      drawerRoot.querySelectorAll<HTMLElement>('.ziswaf-mod-mobile-panel')
+    );
+    const desktopPanels = Array.from(
+      drawerRoot.querySelectorAll<HTMLElement>('.ziswaf-mod-desktop-panel')
+    );
+
+    function selectModule(index: number) {
+      modBtns.forEach((btn, i) => {
+        const active = i === index;
+        btn.setAttribute('aria-expanded', active ? 'true' : 'false');
+        const num = btn.querySelector('.mod-num');
+        const chevron = btn.querySelector('.mod-mobile-chevron');
+
+        if (active) {
+          btn.classList.add(
+            'border-emerald-700',
+            'bg-emerald-50/80',
+            'text-gray-900',
+            'dark:border-emerald-500',
+            'dark:bg-emerald-950/40',
+            'dark:text-white'
+          );
+          btn.classList.remove(
+            'border-gray-200',
+            'bg-white',
+            'text-gray-800',
+            'dark:border-neutral-800',
+            'dark:bg-(--color-deep-space-blue-950)',
+            'dark:text-neutral-200'
+          );
+          if (num) {
+            num.classList.add('bg-emerald-700', 'text-white');
+            num.classList.remove(
+              'bg-gray-100',
+              'text-gray-700',
+              'dark:bg-neutral-800',
+              'dark:text-neutral-300'
+            );
+          }
+          if (chevron) chevron.classList.add('rotate-180');
+        } else {
+          btn.classList.remove(
+            'border-emerald-700',
+            'bg-emerald-50/80',
+            'text-gray-900',
+            'dark:border-emerald-500',
+            'dark:bg-emerald-950/40',
+            'dark:text-white'
+          );
+          btn.classList.add(
+            'border-gray-200',
+            'bg-white',
+            'text-gray-800',
+            'dark:border-neutral-800',
+            'dark:bg-(--color-deep-space-blue-950)',
+            'dark:text-neutral-200'
+          );
+          if (num) {
+            num.classList.remove('bg-emerald-700', 'text-white');
+            num.classList.add(
+              'bg-gray-100',
+              'text-gray-700',
+              'dark:bg-neutral-800',
+              'dark:text-neutral-300'
+            );
+          }
+          if (chevron) chevron.classList.remove('rotate-180');
+        }
+      });
+
+      mobilePanels.forEach((p, i) => {
+        p.classList.toggle('hidden', i !== index);
+        p.classList.toggle('block', i === index);
+      });
+
+      desktopPanels.forEach((p, i) => {
+        p.classList.toggle('hidden', i !== index);
+        p.classList.toggle('block', i === index);
+      });
+    }
+
+    modBtns.forEach((btn, idx) => {
+      btn.addEventListener('click', () => {
+        const isMobile = window.innerWidth < 1024;
+        const alreadyOpen = btn.getAttribute('aria-expanded') === 'true';
+        if (isMobile && alreadyOpen) {
+          // Allow collapsing on mobile for tidy scanning
+          btn.setAttribute('aria-expanded', 'false');
+          mobilePanels[idx]?.classList.add('hidden');
+          mobilePanels[idx]?.classList.remove('block');
+          btn.querySelector('.mod-mobile-chevron')?.classList.remove('rotate-180');
+          return;
+        }
+        selectModule(idx);
+      });
+    });
+
+    filterBtns.forEach((fBtn) => {
+      fBtn.addEventListener('click', () => {
+        const group = fBtn.getAttribute('data-group-filter') || 'Semua';
+
+        filterBtns.forEach((b) => {
+          const isCurrent = b === fBtn;
+          b.setAttribute('aria-pressed', isCurrent ? 'true' : 'false');
+          if (isCurrent) {
+            b.classList.add('border-emerald-700', 'bg-emerald-700', 'text-white');
+            b.classList.remove(
+              'border-gray-200',
+              'bg-white',
+              'text-gray-800',
+              'dark:border-neutral-700',
+              'dark:bg-(--color-deep-space-blue-950)',
+              'dark:text-neutral-200'
+            );
+          } else {
+            b.classList.remove('border-emerald-700', 'bg-emerald-700', 'text-white');
+            b.classList.add(
+              'border-gray-200',
+              'bg-white',
+              'text-gray-800',
+              'dark:border-neutral-700',
+              'dark:bg-(--color-deep-space-blue-950)',
+              'dark:text-neutral-200'
+            );
+          }
+        });
+
+        let firstVisibleIdx = -1;
+        rows.forEach((row) => {
+          const rowGroup = row.getAttribute('data-module-group');
+          const rowIdx = parseInt(row.getAttribute('data-module-index') || '0', 10);
+          const show = group === 'Semua' || rowGroup === group;
+          row.classList.toggle('hidden', !show);
+          if (show && firstVisibleIdx === -1) {
+            firstVisibleIdx = rowIdx;
+          }
+        });
+
+        if (firstVisibleIdx !== -1) {
+          selectModule(firstVisibleIdx);
+        }
+      });
+    });
+  }
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', initZiswafModuleDrawer);
+  } else {
+    initZiswafModuleDrawer();
+  }
+  document.addEventListener('astro:page-load', initZiswafModuleDrawer);
+</script>

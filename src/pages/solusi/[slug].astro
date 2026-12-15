@@ -16,6 +16,13 @@ import SolutionCta from '@components/solutions/SolutionCta.astro';
 import NetworkSegmentCards from '@components/solutions/NetworkSegmentCards.astro';
 import HardwareEcosystem from '@components/solutions/HardwareEcosystem.astro';
 import ImplementationWorkflow from '@components/solutions/ImplementationWorkflow.astro';
+import ZiswafHero from '@components/solutions/ziswaf/ZiswafHero.astro';
+import ZiswafPainCheck from '@components/solutions/ziswaf/ZiswafPainCheck.astro';
+import ZiswafBeforeAfter from '@components/solutions/ziswaf/ZiswafBeforeAfter.astro';
+import ZiswafRolePreview from '@components/solutions/ziswaf/ZiswafRolePreview.astro';
+import ZiswafModuleDrawer from '@components/solutions/ziswaf/ZiswafModuleDrawer.astro';
+import ZiswafTrustAndFaq from '@components/solutions/ziswaf/ZiswafTrustAndFaq.astro';
+import ZiswafClosingCta from '@components/solutions/ziswaf/ZiswafClosingCta.astro';
 import { solutions } from '@contents/solutions/solutions.mjs';
 import { SEOS } from '@lib/seos';
 
@@ -37,6 +44,7 @@ const pageDesc = solution.description;
 
 // Structured data schema: Service for Network Infrastructure or SoftwareApplication for ERP
 const isService = solution.schemaType === 'Service' || !solution.compliance;
+const isZiswafErp = solution.slug === 'software-ziswaf-erp';
 
 const breadcrumbs = {
   '@type': 'BreadcrumbList',
@@ -138,137 +146,195 @@ const structuredData = isService
   url={`${SEOS.url}/solusi/${solution.slug}`}
   structuredData={structuredData}
 >
-  <!-- 1. Hero Section & Primary CTA -->
-  <SolutionHero
-    eyebrow={solution.hero?.eyebrow || solution.badge}
-    heading={solution.name}
-    headline={solution.hero?.headline}
-    description={solution.description}
-    subheadline={solution.hero?.subheadline}
-    waMessage={solution.waMessage}
-    primaryCtaText={solution.hero?.primaryCta}
-    secondaryCtaText={solution.hero?.secondaryCta}
-    secondaryCtaHref={solution.hero?.secondaryCtaHref || '#cara-kerja'}
-    image={solution.images?.hero}
-    imageAlt={solution.name}
-  />
-
-  <!-- 2. Masalah Jaringan yang Kami Tangani -->
-  <PainPoints
-    title={solution.painPointsTitle}
-    subtitle={solution.painPointsSubtitle}
-    painPoints={solution.painPoints}
-  />
-
-  <!-- 3. Solusi Jaringan Berdasarkan Kebutuhan Bangunan -->
-  {solution.segments && <NetworkSegmentCards segments={solution.segments} />}
-
-  <!-- Analisis Akar Masalah & Komparasi Teknis -->
-  <RootCause rootCause={solution.rootCause} />
-
-  <ComparisonTable comparison={solution.comparison} />
-
-  <PainSolution
-    heading={solution.deepDivesHeading}
-    subheading={solution.deepDivesSubheading}
-    deepDives={solution.deepDives}
-  />
-
-  <!-- Simulasi Pemantauan Jaringan / Manfaat Berbasis Peran -->
   {
-    solution.roles && (
-      <RoleBenefits
-        headline={solution.rolesHeading}
-        subheadline={solution.rolesSubheading}
-        roles={solution.roles}
-      />
+    isZiswafErp ? (
+      <>
+        <ZiswafHero
+          headline={solution.hero?.headline || solution.name}
+          subheadline={solution.hero?.subheadline || solution.description}
+          waMessage={solution.waMessage}
+          primaryCtaText={solution.hero?.primaryCta || 'Minta Demo via WhatsApp'}
+          secondaryCtaText={solution.hero?.secondaryCta || 'Cek Masalah Lembaga Anda'}
+          secondaryCtaHref={solution.hero?.secondaryCtaHref || '#cek-masalah'}
+          imageAlt={solution.name}
+          stats={solution.stats || []}
+          clients={solution.clientInstitutions || []}
+        />
+
+        <ZiswafPainCheck
+          title={solution.painPointsTitle}
+          subtitle={solution.painPointsSubtitle}
+          painPoints={solution.painPoints}
+        />
+
+        <ZiswafBeforeAfter rootCause={solution.rootCause} comparison={solution.comparison} />
+
+        {solution.roles && (
+          <ZiswafRolePreview
+            headline={solution.rolesHeading || 'Sesuaikan Tampilan dengan Peran Tim Anda'}
+            subheadline={solution.rolesSubheading || ''}
+            roles={solution.roles}
+          />
+        )}
+
+        <ZiswafModuleDrawer
+          title={solution.modulesTitle}
+          subtitle={solution.modulesSubtitle}
+          modules={solution.modules}
+        />
+
+        <ZiswafTrustAndFaq
+          implementationHeadline={solution.customizationHeadline}
+          implementationSubheadline={solution.customizationSubheadline}
+          steps={solution.implementationSteps || []}
+          faqHeading={solution.faqHeading || 'Pertanyaan yang Sering Ditanyakan'}
+          faqSubheading={solution.faqSubheading || ''}
+          faqs={solution.faqs || []}
+        />
+
+        <ZiswafClosingCta
+          title={solution.ctaTitle}
+          desc={solution.ctaDesc}
+          message={solution.waMessage}
+          ctaLabel={solution.ctaButtonLabel}
+          note={solution.ctaNote}
+        />
+      </>
+    ) : (
+      <>
+        {/* 1. Hero Section & Primary CTA */}
+        <SolutionHero
+          eyebrow={solution.hero?.eyebrow || solution.badge}
+          heading={solution.name}
+          headline={solution.hero?.headline}
+          description={solution.description}
+          subheadline={solution.hero?.subheadline}
+          waMessage={solution.waMessage}
+          primaryCtaText={solution.hero?.primaryCta}
+          secondaryCtaText={solution.hero?.secondaryCta}
+          secondaryCtaHref={solution.hero?.secondaryCtaHref || '#cara-kerja'}
+          image={solution.images?.hero}
+          imageAlt={solution.name}
+        />
+
+        {/* 2. Masalah Jaringan yang Kami Tangani */}
+        <PainPoints
+          title={solution.painPointsTitle}
+          subtitle={solution.painPointsSubtitle}
+          painPoints={solution.painPoints}
+        />
+
+        {/* 3. Solusi Jaringan Berdasarkan Kebutuhan Bangunan */}
+        {solution.segments && <NetworkSegmentCards segments={solution.segments} />}
+
+        {/* Analisis Akar Masalah & Komparasi Teknis */}
+        <RootCause rootCause={solution.rootCause} />
+
+        <ComparisonTable comparison={solution.comparison} />
+
+        <PainSolution
+          heading={solution.deepDivesHeading}
+          subheading={solution.deepDivesSubheading}
+          deepDives={solution.deepDives}
+        />
+
+        {/* Simulasi Pemantauan Jaringan / Manfaat Berbasis Peran */}
+        {solution.roles && (
+          <RoleBenefits
+            headline={solution.rolesHeading}
+            subheadline={solution.rolesSubheading}
+            roles={solution.roles}
+          />
+        )}
+
+        {/* 4. Lingkup Pekerjaan Rekayasa Jaringan */}
+        <ModuleExplorer
+          badge={solution.modulesBadge}
+          title={solution.modulesTitle}
+          subtitle={solution.modulesSubtitle}
+          modules={solution.modules}
+        />
+
+        {/* Keamanan & Kepatuhan Regulasi (Hanya Solusi ERP) */}
+        {solution.compliance && <ComplianceSection />}
+
+        {/* 5. Teknologi dan Perangkat yang Digunakan (Hardware Ecosystem) */}
+        {solution.hardwareEcosystem && <HardwareEcosystem hardware={solution.hardwareEcosystem} />}
+
+        {/* 6. Tahapan Implementasi Instalasi (Alur Network Service) */}
+        {solution.implementationSteps && isService && (
+          <ImplementationWorkflow
+            id="proses-instalasi"
+            headline={solution.customizationHeadline}
+            subheadline={solution.customizationSubheadline}
+            steps={solution.implementationSteps}
+            waMessage={solution.waMessage}
+          />
+        )}
+
+        {/* 7. Standar Pengujian dan Dokumentasi Hasil Pekerjaan */}
+        <SolutionTestimonials
+          title={solution.impactHeading}
+          subtitle={solution.impactSubheading}
+          highlights={solution.impactHighlights}
+          testimonials={solution.testimonials}
+        />
+
+        {/* 8. Tipe Bangunan yang Didukung / Bukti Implementasi */}
+        {solution.clientInstitutions && (
+          <ClientLogos
+            heading={solution.trustBannerHeading}
+            clients={solution.clientInstitutions}
+          />
+        )}
+
+        {/* Tahapan Implementasi (Alur Solusi Non-Service / ERP) */}
+        {solution.implementationSteps && !isService && (
+          <ImplementationWorkflow
+            headline={solution.customizationHeadline}
+            subheadline={solution.customizationSubheadline}
+            steps={solution.implementationSteps}
+            waMessage={solution.waMessage}
+          />
+        )}
+
+        {/* 9. FAQ Section */}
+        <Faq
+          title={solution.faqHeading || 'Pertanyaan yang Sering Diajukan'}
+          heading={solution.name}
+          subheading={
+            solution.faqSubheading ||
+            `Pertanyaan umum seputar instalasi, cakupan, dan operasional ${solution.name}.`
+          }
+          faqs={solution.faqs}
+          q1={solution.faqs[0]?.q || ''}
+          a1={solution.faqs[0]?.a || ''}
+          q2={solution.faqs[1]?.q || ''}
+          a2={solution.faqs[1]?.a || ''}
+          q3={solution.faqs[2]?.q || ''}
+          a3={solution.faqs[2]?.a || ''}
+          q4={solution.faqs[3]?.q || ''}
+          a4={solution.faqs[3]?.a || ''}
+          q5={solution.faqs[4]?.q || ''}
+          a5={solution.faqs[4]?.a || ''}
+          q6={solution.faqs[5]?.q || ''}
+          a6={solution.faqs[5]?.a || ''}
+        />
+
+        {/* 10. High-Conversion Closing CTA */}
+        <SolutionCta
+          title={solution.ctaTitle || 'Siap Membangun Jaringan Wi-Fi yang Andal?'}
+          desc={
+            solution.ctaDesc ||
+            'Konsultasikan kebutuhan instalasi dan perluasan jaringan bangunan Anda bersama tim Kriya.'
+          }
+          message={solution.waMessage}
+          ctaLabel={solution.ctaButtonLabel}
+          note={solution.ctaNote}
+        />
+      </>
     )
   }
-
-  <!-- 4. Lingkup Pekerjaan Rekayasa Jaringan -->
-  <ModuleExplorer
-    badge={solution.modulesBadge}
-    title={solution.modulesTitle}
-    subtitle={solution.modulesSubtitle}
-    modules={solution.modules}
-  />
-
-  <!-- Keamanan & Kepatuhan Regulasi (Hanya Solusi ERP) -->
-  {solution.compliance && <ComplianceSection />}
-
-  <!-- 5. Teknologi dan Perangkat yang Digunakan (Hardware Ecosystem) -->
-  {solution.hardwareEcosystem && <HardwareEcosystem hardware={solution.hardwareEcosystem} />}
-
-  <!-- 6. Tahapan Implementasi Instalasi (Alur Network Service) -->
-  {
-    solution.implementationSteps && isService && (
-      <ImplementationWorkflow
-        id="proses-instalasi"
-        headline={solution.customizationHeadline}
-        subheadline={solution.customizationSubheadline}
-        steps={solution.implementationSteps}
-        waMessage={solution.waMessage}
-      />
-    )
-  }
-
-  <!-- 7. Standar Pengujian dan Dokumentasi Hasil Pekerjaan -->
-  <SolutionTestimonials
-    title={solution.impactHeading}
-    subtitle={solution.impactSubheading}
-    highlights={solution.impactHighlights}
-    testimonials={solution.testimonials}
-  />
-
-  <!-- 8. Tipe Bangunan yang Didukung / Bukti Implementasi -->
-  {
-    solution.clientInstitutions && (
-      <ClientLogos heading={solution.trustBannerHeading} clients={solution.clientInstitutions} />
-    )
-  }
-
-  <!-- Tahapan Implementasi (Alur Solusi Non-Service / ERP) -->
-  {
-    solution.implementationSteps && !isService && (
-      <ImplementationWorkflow
-        headline={solution.customizationHeadline}
-        subheadline={solution.customizationSubheadline}
-        steps={solution.implementationSteps}
-        waMessage={solution.waMessage}
-      />
-    )
-  }
-
-  <!-- 9. FAQ Section -->
-  <Faq
-    title={solution.faqHeading || 'Pertanyaan yang Sering Diajukan'}
-    heading={solution.name}
-    subheading={solution.faqSubheading ||
-      `Pertanyaan umum seputar instalasi, cakupan, dan operasional ${solution.name}.`}
-    faqs={solution.faqs}
-    q1={solution.faqs[0]?.q || ''}
-    a1={solution.faqs[0]?.a || ''}
-    q2={solution.faqs[1]?.q || ''}
-    a2={solution.faqs[1]?.a || ''}
-    q3={solution.faqs[2]?.q || ''}
-    a3={solution.faqs[2]?.a || ''}
-    q4={solution.faqs[3]?.q || ''}
-    a4={solution.faqs[3]?.a || ''}
-    q5={solution.faqs[4]?.q || ''}
-    a5={solution.faqs[4]?.a || ''}
-    q6={solution.faqs[5]?.q || ''}
-    a6={solution.faqs[5]?.a || ''}
-  />
-
-  <!-- 10. High-Conversion Closing CTA -->
-  <SolutionCta
-    title={solution.ctaTitle || 'Siap Membangun Jaringan Wi-Fi yang Andal?'}
-    desc={solution.ctaDesc ||
-      'Konsultasikan kebutuhan instalasi dan perluasan jaringan bangunan Anda bersama tim Kriya.'}
-    message={solution.waMessage}
-    ctaLabel={solution.ctaButtonLabel}
-    note={solution.ctaNote}
-  />
 
   <RichSnippets />
 </BaseLayout>

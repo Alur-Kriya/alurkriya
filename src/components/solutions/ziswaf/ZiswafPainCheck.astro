@@ -1,0 +1,305 @@
+---
+import { getWaUrl } from '@lib/whatsapp';
+import { ChevronRight, ChevronDown, MessageCircle, AlertCircle, CheckCircle2 } from '@lucide/astro';
+
+interface PainItem {
+  id: string;
+  number: string;
+  title: string;
+  desc: string;
+  solutionTitle?: string;
+  impact: string;
+  waMsg?: string;
+}
+
+interface Props {
+  title: string;
+  subtitle: string;
+  painPoints: PainItem[];
+}
+
+const { title, subtitle, painPoints } = Astro.props;
+---
+
+<section
+  id="cek-masalah"
+  class="scroll-mt-20 border-y border-gray-200/80 bg-white py-12 sm:py-16 lg:py-20 dark:border-neutral-800 dark:bg-(--color-deep-space-blue-950)"
+>
+  <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+    <!-- Left-aligned editorial header (breaks centered monotony) -->
+    <div class="max-w-2xl">
+      <h2
+        class="text-2xl font-extrabold tracking-tight text-gray-900 sm:text-3xl lg:text-4xl dark:text-white"
+      >
+        {title}
+      </h2>
+      <p class="mt-2.5 text-sm text-gray-700 sm:text-base dark:text-neutral-300">
+        {subtitle}
+      </p>
+    </div>
+
+    <div
+      id="pain-check-root"
+      class="mt-8 grid gap-6 lg:mt-10 lg:grid-cols-12 lg:items-start lg:gap-8"
+    >
+      <!-- Left: 6 Clickable Short Symptoms (Master List + Mobile Inline Accordion) -->
+      <div class="space-y-2.5 lg:col-span-5" role="tablist" aria-label="Daftar Kendala Lembaga">
+        {
+          painPoints.map((item, idx) => {
+            const isFirst = idx === 0;
+            const waUrl = getWaUrl(
+              item.waMsg ||
+                `Halo Kriya, kami ingin konsultasi kendala: ${item.title} pada Software ZISWAF ERP.`
+            );
+            return (
+              <div class="pain-item-wrapper">
+                <button
+                  type="button"
+                  role="tab"
+                  id={`pain-tab-${item.id}`}
+                  aria-selected={isFirst ? 'true' : 'false'}
+                  aria-expanded={isFirst ? 'true' : 'false'}
+                  aria-controls={`pain-detail-${item.id}`}
+                  data-pain-index={idx}
+                  class={`pain-select-btn flex min-h-[52px] w-full items-center justify-between gap-3 rounded-xl border px-4 py-3 text-left transition-colors focus-visible:ring-2 focus-visible:ring-emerald-600 focus-visible:outline-hidden ${
+                    isFirst
+                      ? 'border-emerald-700 bg-emerald-50/70 text-gray-900 dark:border-emerald-500 dark:bg-emerald-950/40 dark:text-white'
+                      : 'border-gray-200 bg-gray-50/60 text-gray-800 hover:border-gray-300 hover:bg-gray-100/70 dark:border-neutral-800 dark:bg-neutral-900/50 dark:text-neutral-200 dark:hover:border-neutral-700'
+                  }`}
+                >
+                  <div class="flex min-w-0 items-center gap-3">
+                    <span
+                      class={`pain-num inline-flex size-7 shrink-0 items-center justify-center rounded-lg text-xs font-bold ${
+                        isFirst
+                          ? 'bg-emerald-700 text-white'
+                          : 'bg-gray-200 text-gray-700 dark:bg-neutral-800 dark:text-neutral-300'
+                      }`}
+                    >
+                      {item.number}
+                    </span>
+                    <span class="text-sm leading-snug font-semibold">{item.title}</span>
+                  </div>
+                  <ChevronRight class="hidden size-4 shrink-0 text-gray-500 lg:block dark:text-neutral-400" />
+                  <ChevronDown
+                    class={`pain-mobile-chevron size-4 shrink-0 text-gray-600 transition-transform lg:hidden dark:text-neutral-400 ${
+                      isFirst ? 'rotate-180' : ''
+                    }`}
+                  />
+                </button>
+
+                {/* Mobile Inline Answer (avoids scrolling back and forth on phones) */}
+                <div
+                  class={`pain-mobile-panel mt-2 rounded-xl border border-gray-200 bg-gray-50 p-4 lg:hidden dark:border-neutral-800 dark:bg-neutral-900/70 ${
+                    isFirst ? 'block' : 'hidden'
+                  }`}
+                >
+                  <p class="text-xs font-semibold text-red-700 dark:text-red-400">
+                    Kendala di lapangan:
+                  </p>
+                  <p class="mt-1 text-sm text-gray-700 dark:text-neutral-300">{item.desc}</p>
+
+                  <div class="mt-3 border-t border-gray-200 pt-3 dark:border-neutral-800">
+                    <p class="text-xs font-semibold text-emerald-700 dark:text-emerald-400">
+                      Solusi ERP: {item.solutionTitle || item.title}
+                    </p>
+                    <p class="mt-1 text-sm font-medium text-gray-900 dark:text-white">
+                      {item.impact}
+                    </p>
+                  </div>
+
+                  <a
+                    href={waUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    class="mt-4 inline-flex min-h-[44px] w-full items-center justify-center gap-2 rounded-lg bg-emerald-700 px-4 py-2.5 text-xs font-semibold text-white transition-colors hover:bg-emerald-800 focus-visible:ring-2 focus-visible:ring-emerald-600 focus-visible:outline-hidden"
+                  >
+                    <MessageCircle class="size-4 shrink-0" />
+                    <span>Tanya Solusi Ini via WhatsApp</span>
+                  </a>
+                </div>
+              </div>
+            );
+          })
+        }
+      </div>
+
+      <!-- Right: Desktop Focal Detail Panel -->
+      <div class="hidden min-w-0 lg:col-span-7 lg:block">
+        {
+          painPoints.map((item, idx) => {
+            const isFirst = idx === 0;
+            const waUrl = getWaUrl(
+              item.waMsg ||
+                `Halo Kriya, kami ingin konsultasi kendala: ${item.title} pada Software ZISWAF ERP.`
+            );
+            return (
+              <div
+                id={`pain-detail-${item.id}`}
+                role="tabpanel"
+                aria-labelledby={`pain-tab-${item.id}`}
+                data-pain-panel={idx}
+                class={`pain-desktop-panel rounded-2xl border border-gray-200 bg-gray-50/70 p-7 shadow-sm dark:border-neutral-800 dark:bg-neutral-900/60 ${
+                  isFirst ? 'block' : 'hidden'
+                }`}
+              >
+                <div class="flex items-center justify-between gap-4 border-b border-gray-200 pb-4 dark:border-neutral-800">
+                  <span class="text-xs font-bold text-emerald-700 dark:text-emerald-400">
+                    Kendala #{item.number}
+                  </span>
+                  <span class="text-xs font-medium text-gray-600 dark:text-neutral-400">
+                    Jawaban Langsung Sistem
+                  </span>
+                </div>
+
+                {/* Problem */}
+                <div class="mt-5 rounded-xl border border-red-200/80 bg-red-50/60 p-4 dark:border-red-900/40 dark:bg-red-950/20">
+                  <div class="flex items-center gap-2 text-xs font-bold text-red-700 dark:text-red-400">
+                    <AlertCircle class="size-4 shrink-0" />
+                    <span>Situasi Umum Saat Ini</span>
+                  </div>
+                  <h3 class="mt-1.5 text-lg font-bold text-gray-900 dark:text-white">
+                    {item.title}
+                  </h3>
+                  <p class="mt-1 text-sm leading-relaxed text-gray-700 dark:text-neutral-300">
+                    {item.desc}
+                  </p>
+                </div>
+
+                {/* Solution */}
+                <div class="mt-4 rounded-xl border border-emerald-200/90 bg-white p-5 dark:border-emerald-900/50 dark:bg-(--color-deep-space-blue-950)">
+                  <div class="flex items-center gap-2 text-xs font-bold text-emerald-700 dark:text-emerald-400">
+                    <CheckCircle2 class="size-4 shrink-0" />
+                    <span>Yang Dikerjakan Software ZISWAF ERP</span>
+                  </div>
+                  <p class="mt-1.5 text-lg font-bold text-gray-900 dark:text-white">
+                    {item.solutionTitle || item.title}
+                  </p>
+                  <p class="mt-1.5 text-sm leading-relaxed text-gray-700 dark:text-neutral-300">
+                    {item.impact}
+                  </p>
+                </div>
+
+                {/* Focused Action */}
+                <div class="mt-6 flex flex-wrap items-center justify-between gap-4">
+                  <p class="text-xs text-gray-600 dark:text-neutral-400">
+                    Ingin lihat langsung tampilan fitur ini?
+                  </p>
+                  <a
+                    href={waUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    data-analytics-cta="whatsapp"
+                    data-analytics-location="pain_checker"
+                    class="inline-flex min-h-[44px] items-center gap-2 rounded-xl bg-emerald-700 px-5 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-emerald-800 focus-visible:ring-2 focus-visible:ring-emerald-600 focus-visible:ring-offset-2 focus-visible:outline-hidden dark:focus-visible:ring-offset-neutral-900"
+                  >
+                    <MessageCircle class="size-4 shrink-0" />
+                    <span>Lihat Demo Fitur Ini</span>
+                  </a>
+                </div>
+              </div>
+            );
+          })
+        }
+      </div>
+    </div>
+  </div>
+</section>
+
+<script>
+  function initPainCheck() {
+    const root = document.getElementById('pain-check-root');
+    if (!root) return;
+
+    const buttons = Array.from(root.querySelectorAll<HTMLButtonElement>('.pain-select-btn'));
+    const mobilePanels = Array.from(root.querySelectorAll<HTMLElement>('.pain-mobile-panel'));
+    const desktopPanels = Array.from(root.querySelectorAll<HTMLElement>('.pain-desktop-panel'));
+
+    function activatePain(index: number) {
+      buttons.forEach((btn, i) => {
+        const active = i === index;
+        btn.setAttribute('aria-selected', active ? 'true' : 'false');
+        btn.setAttribute('aria-expanded', active ? 'true' : 'false');
+
+        const num = btn.querySelector('.pain-num');
+        const chevron = btn.querySelector('.pain-mobile-chevron');
+
+        if (active) {
+          btn.classList.add(
+            'border-emerald-700',
+            'bg-emerald-50/70',
+            'text-gray-900',
+            'dark:border-emerald-500',
+            'dark:bg-emerald-950/40',
+            'dark:text-white'
+          );
+          btn.classList.remove(
+            'border-gray-200',
+            'bg-gray-50/60',
+            'text-gray-800',
+            'dark:border-neutral-800',
+            'dark:bg-neutral-900/50',
+            'dark:text-neutral-200'
+          );
+          if (num) {
+            num.classList.add('bg-emerald-700', 'text-white');
+            num.classList.remove(
+              'bg-gray-200',
+              'text-gray-700',
+              'dark:bg-neutral-800',
+              'dark:text-neutral-300'
+            );
+          }
+          if (chevron) chevron.classList.add('rotate-180');
+        } else {
+          btn.classList.remove(
+            'border-emerald-700',
+            'bg-emerald-50/70',
+            'text-gray-900',
+            'dark:border-emerald-500',
+            'dark:bg-emerald-950/40',
+            'dark:text-white'
+          );
+          btn.classList.add(
+            'border-gray-200',
+            'bg-gray-50/60',
+            'text-gray-800',
+            'dark:border-neutral-800',
+            'dark:bg-neutral-900/50',
+            'dark:text-neutral-200'
+          );
+          if (num) {
+            num.classList.remove('bg-emerald-700', 'text-white');
+            num.classList.add(
+              'bg-gray-200',
+              'text-gray-700',
+              'dark:bg-neutral-800',
+              'dark:text-neutral-300'
+            );
+          }
+          if (chevron) chevron.classList.remove('rotate-180');
+        }
+      });
+
+      mobilePanels.forEach((panel, i) => {
+        panel.classList.toggle('hidden', i !== index);
+        panel.classList.toggle('block', i === index);
+      });
+
+      desktopPanels.forEach((panel, i) => {
+        panel.classList.toggle('hidden', i !== index);
+        panel.classList.toggle('block', i === index);
+      });
+    }
+
+    buttons.forEach((btn, idx) => {
+      btn.addEventListener('click', () => activatePain(idx));
+    });
+  }
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', initPainCheck);
+  } else {
+    initPainCheck();
+  }
+  document.addEventListener('astro:page-load', initPainCheck);
+</script>

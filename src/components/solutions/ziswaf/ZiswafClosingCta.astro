@@ -1,0 +1,78 @@
+---
+import { getWaUrl } from '@lib/whatsapp';
+import { MessageCircle, Check } from '@lucide/astro';
+
+interface Props {
+  title: string;
+  desc: string;
+  message: string;
+  ctaLabel: string;
+  note: string;
+}
+
+const { title, desc, message, ctaLabel, note } = Astro.props;
+const waUrl = getWaUrl(message);
+
+const demoIncludes = [
+  'Demo langsung alur donasi sampai PSAK 109 (20 menit)',
+  'Cek kecocokan SOP approval & pagu RKAT lembaga',
+  'Konsultasi migrasi data Excel lama tanpa biaya',
+];
+---
+
+<section class="py-12 sm:py-16 lg:py-20">
+  <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+    <div
+      class="rounded-2xl border border-gray-800 bg-(--color-deep-space-blue-950) px-6 py-10 text-white sm:px-10 sm:py-14"
+    >
+      <div class="grid items-center gap-8 lg:grid-cols-12">
+        <div class="min-w-0 lg:col-span-7">
+          <h2 class="text-2xl font-extrabold tracking-tight text-white sm:text-3xl lg:text-4xl">
+            {title}
+          </h2>
+          <p class="mt-3 max-w-2xl text-sm leading-relaxed text-neutral-300 sm:text-base">
+            {desc}
+          </p>
+
+          <ul class="mt-5 space-y-2">
+            {
+              demoIncludes.map((item) => (
+                <li class="flex items-start gap-2.5 text-xs text-neutral-200 sm:text-sm">
+                  <Check class="mt-0.5 size-4 shrink-0 text-emerald-400" />
+                  <span>{item}</span>
+                </li>
+              ))
+            }
+          </ul>
+        </div>
+
+        <div class="flex min-w-0 flex-col gap-3 lg:col-span-5 lg:items-end">
+          <div class="w-full max-w-sm space-y-3">
+            <a
+              href={waUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              id="bottom-wa-demo-cta"
+              data-cta="whatsapp-demo"
+              data-analytics-cta="demo"
+              data-analytics-location="bottom_wa_demo_cta"
+              class="inline-flex min-h-[48px] w-full items-center justify-center gap-2.5 rounded-xl bg-emerald-700 px-6 py-3.5 text-sm font-bold text-white transition-colors hover:bg-emerald-800 focus-visible:ring-2 focus-visible:ring-emerald-400 focus-visible:ring-offset-2 focus-visible:ring-offset-neutral-900 focus-visible:outline-hidden sm:text-base"
+            >
+              <MessageCircle class="size-4 shrink-0" />
+              <span>{ctaLabel}</span>
+            </a>
+
+            <a
+              href="/kontak"
+              class="inline-flex min-h-[44px] w-full items-center justify-center rounded-xl border border-neutral-700 bg-neutral-900/70 px-5 py-3 text-sm font-semibold text-neutral-200 transition-colors hover:bg-neutral-800 focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-2 focus-visible:ring-offset-neutral-900 focus-visible:outline-hidden"
+            >
+              Atau Kirim Pesan via Form Kontak
+            </a>
+
+            <p class="text-center text-xs text-neutral-300">{note}</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>

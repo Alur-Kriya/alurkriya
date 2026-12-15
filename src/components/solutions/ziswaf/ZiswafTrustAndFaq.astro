@@ -1,0 +1,214 @@
+---
+import { ShieldCheck, ChevronDown } from '@lucide/astro';
+
+interface Props {
+  implementationHeadline: string;
+  implementationSubheadline: string;
+  steps: Array<{
+    step: string;
+    title: string;
+    desc: string;
+  }>;
+  faqHeading: string;
+  faqSubheading: string;
+  faqs: Array<{ q: string; a: string }>;
+}
+
+const {
+  implementationHeadline,
+  implementationSubheadline,
+  steps,
+  faqHeading,
+  faqSubheading,
+  faqs,
+} = Astro.props;
+
+const trustItems = [
+  {
+    title: 'Akuntansi Syariah PSAK 109',
+    desc: 'Pemisahan dana Zakat, Infaq/Sedekah, Wakaf, dan Hak Amil otomatis.',
+  },
+  {
+    title: 'Metrik Rasio ACR BAZNAS',
+    desc: 'Pantau porsi penyaluran 8 Asnaf agar sesuai pedoman regulator.',
+  },
+  {
+    title: 'Hak Akses RBAC & Log Audit',
+    desc: 'Staf hanya mengakses data wewenangnya; semua aktivitas terekam permanen.',
+  },
+  {
+    title: 'Enkripsi & Backup Terjadwal',
+    desc: 'Koneksi HTTPS terenkripsi dengan pencadangan database berkala.',
+  },
+];
+
+const faqSchema = {
+  '@context': 'https://schema.org',
+  '@type': 'FAQPage',
+  mainEntity: faqs.map(({ q, a }) => ({
+    '@type': 'Question',
+    name: q,
+    acceptedAnswer: {
+      '@type': 'Answer',
+      text: a,
+    },
+  })),
+};
+---
+
+<script type="application/ld+json" is:inline set:html={JSON.stringify(faqSchema)} />
+
+<section
+  id="cara-kerja"
+  class="scroll-mt-20 border-t border-gray-200/80 bg-white py-12 sm:py-16 lg:py-20 dark:border-neutral-800 dark:bg-(--color-deep-space-blue-950)"
+>
+  <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+    <!-- Top Editorial Split: 5-Step Onboarding Timeline + 4 Compliance Pillars -->
+    <div class="grid gap-10 lg:grid-cols-12 lg:gap-12">
+      <!-- Left: 5-Step Onboarding -->
+      <div class="min-w-0 lg:col-span-7">
+        <h2
+          class="text-2xl font-extrabold tracking-tight text-gray-900 sm:text-3xl dark:text-white"
+        >
+          {implementationHeadline}
+        </h2>
+        <p class="mt-2 text-sm text-gray-700 sm:text-base dark:text-neutral-300">
+          {implementationSubheadline}
+        </p>
+
+        <ol class="mt-6 space-y-3">
+          {
+            steps.map((s) => (
+              <li class="flex items-start gap-4 rounded-xl border border-gray-200 bg-gray-50/70 p-4 dark:border-neutral-800 dark:bg-neutral-900/50">
+                <span class="inline-flex size-8 shrink-0 items-center justify-center rounded-lg bg-emerald-700 text-xs font-bold text-white">
+                  {s.step}
+                </span>
+                <div class="min-w-0">
+                  <h3 class="text-sm font-bold text-gray-900 dark:text-white">{s.title}</h3>
+                  <p class="mt-0.5 text-xs leading-relaxed text-gray-700 sm:text-sm dark:text-neutral-300">
+                    {s.desc}
+                  </p>
+                </div>
+              </li>
+            ))
+          }
+        </ol>
+      </div>
+
+      <!-- Right: Compliance & Data Security Box -->
+      <div class="min-w-0 lg:col-span-5">
+        <div
+          class="rounded-2xl border border-gray-200 bg-gray-50/70 p-6 sm:p-7 dark:border-neutral-800 dark:bg-neutral-900/60"
+        >
+          <div class="flex items-center gap-2.5">
+            <ShieldCheck class="size-5 shrink-0 text-emerald-700 dark:text-emerald-400" />
+            <h2 class="text-lg font-extrabold text-gray-900 sm:text-xl dark:text-white">
+              Standar Kepatuhan &amp; Keamanan Data
+            </h2>
+          </div>
+          <p class="mt-2 text-xs text-gray-700 sm:text-sm dark:text-neutral-300">
+            Fondasi teknis yang disiapkan untuk pemeriksaan audit syariah dan keuangan lembaga.
+          </p>
+
+          <dl class="mt-5 divide-y divide-gray-200 dark:divide-neutral-800">
+            {
+              trustItems.map((item) => (
+                <div class="py-3.5 first:pt-0 last:pb-0">
+                  <dt class="text-sm font-bold text-gray-900 dark:text-white">{item.title}</dt>
+                  <dd class="mt-0.5 text-xs leading-relaxed text-gray-700 dark:text-neutral-300">
+                    {item.desc}
+                  </dd>
+                </div>
+              ))
+            }
+          </dl>
+        </div>
+      </div>
+    </div>
+
+    <!-- Bottom: Interactive FAQ Accordion (Zero Wall of Open Paragraphs) -->
+    <div
+      id="faq"
+      class="mt-14 scroll-mt-20 border-t border-gray-200 pt-12 sm:mt-16 sm:pt-14 dark:border-neutral-800"
+    >
+      <div class="grid gap-8 lg:grid-cols-12">
+        <div class="min-w-0 lg:col-span-4">
+          <h2
+            class="text-2xl font-extrabold tracking-tight text-gray-900 sm:text-3xl dark:text-white"
+          >
+            {faqHeading}
+          </h2>
+          <p class="mt-2 text-sm text-gray-700 dark:text-neutral-300">
+            {faqSubheading}
+          </p>
+        </div>
+
+        <div class="min-w-0 space-y-2.5 lg:col-span-8" id="ziswaf-faq-accordion">
+          {
+            faqs.map((item, idx) => {
+              const isOpen = idx === 0;
+              return (
+                <div class="rounded-xl border border-gray-200 bg-gray-50/50 dark:border-neutral-800 dark:bg-neutral-900/40">
+                  <button
+                    type="button"
+                    aria-expanded={isOpen ? 'true' : 'false'}
+                    aria-controls={`ziswaf-faq-ans-${idx}`}
+                    class="ziswaf-faq-btn flex min-h-[52px] w-full items-center justify-between gap-4 px-5 py-3.5 text-left text-sm font-bold text-gray-900 transition-colors hover:text-emerald-700 focus-visible:ring-2 focus-visible:ring-emerald-600 focus-visible:outline-hidden sm:text-base dark:text-white dark:hover:text-emerald-400"
+                  >
+                    <span>{item.q}</span>
+                    <ChevronDown
+                      class={`ziswaf-faq-icon size-4 shrink-0 text-gray-600 transition-transform dark:text-neutral-400 ${
+                        isOpen ? 'rotate-180' : ''
+                      }`}
+                    />
+                  </button>
+                  <div
+                    id={`ziswaf-faq-ans-${idx}`}
+                    class={`ziswaf-faq-panel px-5 pb-4 text-sm leading-relaxed text-gray-700 dark:text-neutral-300 ${
+                      isOpen ? 'block' : 'hidden'
+                    }`}
+                  >
+                    {item.a}
+                  </div>
+                </div>
+              );
+            })
+          }
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<script>
+  function initZiswafFaq() {
+    const root = document.getElementById('ziswaf-faq-accordion');
+    if (!root) return;
+
+    const btns = Array.from(root.querySelectorAll<HTMLButtonElement>('.ziswaf-faq-btn'));
+    btns.forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const panelId = btn.getAttribute('aria-controls');
+        const panel = panelId ? document.getElementById(panelId) : null;
+        const icon = btn.querySelector('.ziswaf-faq-icon');
+        const currentlyOpen = btn.getAttribute('aria-expanded') === 'true';
+
+        btn.setAttribute('aria-expanded', currentlyOpen ? 'false' : 'true');
+        if (panel) {
+          panel.classList.toggle('hidden', currentlyOpen);
+          panel.classList.toggle('block', !currentlyOpen);
+        }
+        if (icon) {
+          icon.classList.toggle('rotate-180', !currentlyOpen);
+        }
+      });
+    });
+  }
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', initZiswafFaq);
+  } else {
+    initZiswafFaq();
+  }
+  document.addEventListener('astro:page-load', initZiswafFaq);
+</script>
