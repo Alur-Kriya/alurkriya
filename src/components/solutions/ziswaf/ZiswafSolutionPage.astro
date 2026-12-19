@@ -1,0 +1,68 @@
+---
+import ZiswafHero from './ZiswafHero.astro';
+import ZiswafPainCheck from './ZiswafPainCheck.astro';
+import ZiswafBeforeAfter from './ZiswafBeforeAfter.astro';
+import ZiswafRolePreview from './ZiswafRolePreview.astro';
+import ZiswafModuleDrawer from './ZiswafModuleDrawer.astro';
+import ZiswafTrustAndFaq from './ZiswafTrustAndFaq.astro';
+import ZiswafClosingCta from './ZiswafClosingCta.astro';
+
+interface Props {
+  solution: any;
+}
+
+const { solution } = Astro.props;
+---
+
+<ZiswafHero
+  headline={solution.hero?.headline || solution.name}
+  subheadline={solution.hero?.subheadline || solution.description}
+  waMessage={solution.waMessage}
+  primaryCtaText={solution.hero?.primaryCta || 'Minta Demo via WhatsApp'}
+  secondaryCtaText={solution.hero?.secondaryCta || 'Cek Masalah Lembaga Anda'}
+  secondaryCtaHref={solution.hero?.secondaryCtaHref || '#cek-masalah'}
+  imageAlt={solution.name}
+  stats={solution.stats || []}
+  clients={solution.clientInstitutions || []}
+/>
+
+<ZiswafPainCheck
+  title={solution.painPointsTitle}
+  subtitle={solution.painPointsSubtitle}
+  painPoints={solution.painPoints}
+/>
+
+<ZiswafBeforeAfter rootCause={solution.rootCause} comparison={solution.comparison} />
+
+{
+  solution.roles && (
+    <ZiswafRolePreview
+      headline={solution.rolesHeading || 'Sesuaikan Tampilan dengan Peran Tim Anda'}
+      subheadline={solution.rolesSubheading || ''}
+      roles={solution.roles}
+    />
+  )
+}
+
+<ZiswafModuleDrawer
+  title={solution.modulesTitle}
+  subtitle={solution.modulesSubtitle}
+  modules={solution.modules}
+/>
+
+<ZiswafTrustAndFaq
+  implementationHeadline={solution.customizationHeadline}
+  implementationSubheadline={solution.customizationSubheadline}
+  steps={solution.implementationSteps || []}
+  faqHeading={solution.faqHeading || 'Pertanyaan yang Sering Ditanyakan'}
+  faqSubheading={solution.faqSubheading || ''}
+  faqs={solution.faqs || []}
+/>
+
+<ZiswafClosingCta
+  title={solution.ctaTitle}
+  desc={solution.ctaDesc}
+  message={solution.waMessage}
+  ctaLabel={solution.ctaButtonLabel}
+  note={solution.ctaNote}
+/>

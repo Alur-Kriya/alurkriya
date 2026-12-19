@@ -1,0 +1,143 @@
+---
+import Faq from '@components/services/Faq.astro';
+import SolutionHero from '../SolutionHero.astro';
+import ClientLogos from '../ClientLogos.astro';
+import PainPoints from '../PainPoints.astro';
+import RootCause from '../RootCause.astro';
+import ComparisonTable from '../ComparisonTable.astro';
+import PainSolution from '../PainSolution.astro';
+import RoleBenefits from '../RoleBenefits.astro';
+import ModuleExplorer from '../ModuleExplorer.astro';
+import ComplianceSection from '../ComplianceSection.astro';
+import SolutionTestimonials from '../SolutionTestimonials.astro';
+import SolutionCta from '../SolutionCta.astro';
+import NetworkSegmentCards from '../NetworkSegmentCards.astro';
+import HardwareEcosystem from '../HardwareEcosystem.astro';
+import ImplementationWorkflow from '../ImplementationWorkflow.astro';
+import { isServiceSolution } from '@lib/solutionSchema';
+
+interface Props {
+  solution: any;
+}
+
+const { solution } = Astro.props;
+const isService = isServiceSolution(solution);
+---
+
+<SolutionHero
+  eyebrow={solution.hero?.eyebrow || solution.badge}
+  heading={solution.name}
+  headline={solution.hero?.headline}
+  description={solution.description}
+  subheadline={solution.hero?.subheadline}
+  waMessage={solution.waMessage}
+  primaryCtaText={solution.hero?.primaryCta}
+  secondaryCtaText={solution.hero?.secondaryCta}
+  secondaryCtaHref={solution.hero?.secondaryCtaHref || '#cara-kerja'}
+  image={solution.images?.hero}
+  imageAlt={solution.name}
+/>
+
+<PainPoints
+  title={solution.painPointsTitle}
+  subtitle={solution.painPointsSubtitle}
+  painPoints={solution.painPoints}
+/>
+
+{solution.segments && <NetworkSegmentCards segments={solution.segments} />}
+
+<RootCause rootCause={solution.rootCause} />
+
+<ComparisonTable comparison={solution.comparison} />
+
+<PainSolution
+  heading={solution.deepDivesHeading}
+  subheading={solution.deepDivesSubheading}
+  deepDives={solution.deepDives}
+/>
+
+{
+  solution.roles && (
+    <RoleBenefits
+      headline={solution.rolesHeading}
+      subheadline={solution.rolesSubheading}
+      roles={solution.roles}
+    />
+  )
+}
+
+<ModuleExplorer
+  badge={solution.modulesBadge}
+  title={solution.modulesTitle}
+  subtitle={solution.modulesSubtitle}
+  modules={solution.modules}
+/>
+
+{solution.compliance && <ComplianceSection />}
+
+{solution.hardwareEcosystem && <HardwareEcosystem hardware={solution.hardwareEcosystem} />}
+
+{
+  solution.implementationSteps && isService && (
+    <ImplementationWorkflow
+      id="proses-instalasi"
+      headline={solution.customizationHeadline}
+      subheadline={solution.customizationSubheadline}
+      steps={solution.implementationSteps}
+      waMessage={solution.waMessage}
+    />
+  )
+}
+
+<SolutionTestimonials
+  title={solution.impactHeading}
+  subtitle={solution.impactSubheading}
+  highlights={solution.impactHighlights}
+  testimonials={solution.testimonials}
+/>
+
+{
+  solution.clientInstitutions && (
+    <ClientLogos heading={solution.trustBannerHeading} clients={solution.clientInstitutions} />
+  )
+}
+
+{
+  solution.implementationSteps && !isService && (
+    <ImplementationWorkflow
+      headline={solution.customizationHeadline}
+      subheadline={solution.customizationSubheadline}
+      steps={solution.implementationSteps}
+      waMessage={solution.waMessage}
+    />
+  )
+}
+
+<Faq
+  title={solution.faqHeading || 'Pertanyaan yang Sering Diajukan'}
+  heading={solution.name}
+  subheading={solution.faqSubheading ||
+    `Pertanyaan umum seputar instalasi, cakupan, dan operasional ${solution.name}.`}
+  faqs={solution.faqs}
+  q1={solution.faqs[0]?.q || ''}
+  a1={solution.faqs[0]?.a || ''}
+  q2={solution.faqs[1]?.q || ''}
+  a2={solution.faqs[1]?.a || ''}
+  q3={solution.faqs[2]?.q || ''}
+  a3={solution.faqs[2]?.a || ''}
+  q4={solution.faqs[3]?.q || ''}
+  a4={solution.faqs[3]?.a || ''}
+  q5={solution.faqs[4]?.q || ''}
+  a5={solution.faqs[4]?.a || ''}
+  q6={solution.faqs[5]?.q || ''}
+  a6={solution.faqs[5]?.a || ''}
+/>
+
+<SolutionCta
+  title={solution.ctaTitle || 'Siap Membangun Jaringan Wi-Fi yang Andal?'}
+  desc={solution.ctaDesc ||
+    'Konsultasikan kebutuhan instalasi dan perluasan jaringan bangunan Anda bersama tim Kriya.'}
+  message={solution.waMessage}
+  ctaLabel={solution.ctaButtonLabel}
+  note={solution.ctaNote}
+/>
